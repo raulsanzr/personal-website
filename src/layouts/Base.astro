@@ -1,0 +1,56 @@
+---
+import '../styles/global.css';
+import { site } from '../config';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.intro } = Astro.props;
+const pageTitle = title ? `${title} – ${site.name}` : site.name;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const nav = [
+  { label: 'Writing', href: '/', active: path === '/' || path.startsWith('/writing') },
+  { label: 'CV', href: '/cv', active: path === '/cv' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1><a href="/">{site.name}</a></h1>
+        <p>{site.intro}</p>
+      </header>
+
+      <nav aria-label="Sections">
+        {nav.map((n) => <a href={n.href} aria-current={n.active ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+
+      <main><slot /></main>
+
+      <footer>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        {site.links.map((l) => <a href={l.href}>{l.label}</a>)}
+        <a href="/rss.xml">RSS</a>
+      </footer>
+    </div>
+  </body>
+</html>

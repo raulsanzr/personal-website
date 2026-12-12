@@ -1,102 +1,21 @@
 ---
-const name = "Raúl";
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const posts = (await getCollection('posts', (p) => !p.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Web personal de Raúl: tecnología, inteligencia artificial y proyectos." />
-    <title>{name} | Hello, world!</title>
-  </head>
-  <body>
-    <main>
-      <p class="eyebrow">PERSONAL WEBSITE</p>
-      <h1>Hello, world<span>.</span></h1>
-      <p class="intro">
-        Soy {name}. Esta es mi primera web: un espacio donde compartiré ideas
-        sobre inteligencia artificial, machine learning y tecnología.
-      </p>
-      <a href="mailto:hello@example.com">Contactar</a>
-      <footer>Hecho con Astro · 2026</footer>
-    </main>
-  </body>
-</html>
-
-<style>
-  :global(*) {
-    box-sizing: border-box;
-  }
-
-  :global(html) {
-    min-height: 100%;
-    background: #0b1020;
-  }
-
-  :global(body) {
-    margin: 0;
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    padding: 2rem;
-    color: #eef2ff;
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
-
-  main {
-    width: min(100%, 720px);
-    padding: clamp(2rem, 7vw, 5rem);
-    border: 1px solid #27324a;
-    border-radius: 24px;
-    background: linear-gradient(145deg, #151e33, #101729);
-    box-shadow: 0 24px 80px rgb(0 0 0 / 25%);
-  }
-
-  .eyebrow {
-    margin: 0 0 1.5rem;
-    color: #8ea4ce;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: clamp(3rem, 10vw, 5.5rem);
-    line-height: 1;
-    letter-spacing: -0.07em;
-  }
-
-  h1 span {
-    color: #7c9cff;
-  }
-
-  .intro {
-    max-width: 550px;
-    margin: 1.5rem 0 2rem;
-    color: #bdc8dc;
-    font-size: 1.1rem;
-    line-height: 1.7;
-  }
-
-  a {
-    display: inline-block;
-    padding: 0.85rem 1.15rem;
-    border-radius: 10px;
-    background: #7897ff;
-    color: #081126;
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  a:hover {
-    background: #a4b7ff;
-  }
-
-  footer {
-    margin-top: 4rem;
-    color: #8290a9;
-    font-size: 0.85rem;
-  }
-</style>
+<Base>
+  {posts.map((p) => (
+    <div class="row">
+      <div class="when">{fmt(p.data.date)}</div>
+      <div>
+        <h3><a href={`/writing/${p.id}/`}>{p.data.title}</a></h3>
+        <p>{p.data.description}</p>
+      </div>
+    </div>
+  ))}
+</Base>

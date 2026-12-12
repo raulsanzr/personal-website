@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { cv } from '../data/cv';
+import { site } from '../config';
+---
+
+<Base title="CV" description="Experience, education, certifications and skills.">
+  {cv.map((group) => (
+    <>
+      <h2 class="group">{group.heading}</h2>
+      {group.badges && group.badges.length > 0 && (
+        <div class="badges">
+          {group.badges.map((b) => (
+            <img src={b.src} alt={b.alt} title={b.alt} loading="lazy" />
+          ))}
+        </div>
+      )}
+      {group.entries?.map((e) => {
+        const hasBody = Boolean(e.subtitle || e.detail || e.bullets?.length);
+        return (
+          <div class={group.stacked ? 'row row--stacked' : 'row'}>
+            <div class="when">{e.when}</div>
+            <div>
+              {hasBody ? <h3>{e.title}</h3> : <p style="margin:0">{e.title}</p>}
+              {e.subtitle && <p class="subtitle">{e.subtitle}</p>}
+              {e.detail && <p>{e.detail}</p>}
+              {e.bullets && e.bullets.length > 0 && (
+                <ul class="cv-list">
+                  {e.bullets.map((b) => (
+                    <li>{b}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </>
+  ))}
+  {site.cvPdf && <p style="margin-top:1.5rem;font-family:var(--sans);font-size:.95rem"><a href={site.cvPdf}>Download CV as PDF</a></p>}
+</Base>

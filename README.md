@@ -1,44 +1,26 @@
-# Hello World — Astro
+# Personal site (Astro)
 
-Primera versión de tu web personal.
+A minimal blog, portfolio and CV.
 
-## Requisitos
+## Run it
 
-- Node.js (versión LTS recomendada)
-- npm
-
-## Ejecutar en local
-
-```bash
+```sh
 npm install
-npm run dev
+npm run dev      # http://localhost:4321
+npm run build    # static output in dist/
 ```
 
-Abre la URL que aparece en la terminal (normalmente http://localhost:4321).
+## Make it yours
 
-## Comprobar la build
+| What                          | Where                      |
+| ----------------------------- | -------------------------- |
+| Name, intro, email, links     | `src/config.ts`            |
+| Blog posts (Markdown)         | `src/content/posts/*.md`   |
+| Projects                      | `src/data/work.ts`         |
+| CV entries                    | `src/data/cv.ts`           |
+| Colors, fonts, spacing        | `src/styles/global.css`    |
+| Your domain (for RSS)         | `astro.config.mjs`         |
 
-```bash
-npm run build
-npm run preview
-```
+Add a post by creating a new `.md` file in `src/content/posts/` with `title`, `description` and `date` in the frontmatter. Add `draft: true` to hide it.
 
-Astro genera la web estática en `dist/`, que es la carpeta que se desplegará en Cloudflare Pages.
-
-## Publicar en GitHub
-
-Crea un repositorio vacío en GitHub y ejecuta desde esta carpeta:
-
-```bash
-git init
-git add .
-git commit -m "Initial Hello World website"
-git branch -M main
-git remote add origin https://github.com/TU_USUARIO/personal-website.git
-git push -u origin main
-```
-
-Después conecta el repositorio a Cloudflare Pages con:
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Production branch: `main`
+Put a `cv.pdf` in `public/` for the CV download link.
