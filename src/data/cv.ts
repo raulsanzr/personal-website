@@ -14,34 +14,37 @@ export interface Badge {
 export interface Group {
   heading: string;
   stacked?: boolean;
+  wide?: boolean;
   entries?: Entry[];
   badges?: Badge[];
 }
 
 export const cv: Group[] = [
   {
-    heading: 'Work Experience',
-    stacked: true,
+    heading: 'Experience',
     entries: [
       {
-        when: 'July 2026 – present',
+        when: '2026 – now',
         title: 'AI Engineer at Accenture',
+        detail: 'Implemented AI solutions for major clients in the banking sector.',
         bullets: [
           'Built an agentic RAG chatbot (LangGraph, AWS Bedrock) integrated with the client’s APIs, resolving customer queries. Shipped the solution to production with CI/CD, Docker and monitoring (LangFuse).',
           'Designed and deployed an AI-powered procurement system for a major international bank, cross-referencing >30,000 supplier contracts and invoices to identify over $620M in savings opportunities.',
         ],
       },
       {
-        when: 'Jan 2026 – July 2026',
-        title: 'Machine Learning Engineer at Multiverse Consulting',
+        when: '2026 – 2026',
+        title: 'ML Engineer at Multiverse Consulting',
+        detail: 'Developed machine learning models for healthcare and defense.',
         bullets: [
           'Developed a computer vision (ResNet) model to predict cardiovascular diagnoses from ECG images, reaching F1>0.94 and optimizing for recall to minimize false negatives in a clinical setting.',
           'Built a time-series anomaly detection system for vehicle movement data in a defense project, adding explainability (SHAP) and real-time visualizations so end operators could understand and trust alerts.',
         ],
       },
       {
-        when: 'Jan 2023 – Jan 2026',
+        when: '2023 – 2026',
         title: 'Data Scientist at Centre for Genomic Regulation',
+        detail: 'Designed novel deep learning approaches for cancer research.',
         bullets: [
           'Designed and trained deep learning (CNN) models for mutational signature decomposition in cancer genomics, improving accuracy by 60% through architecture iteration and hyperparameter tuning.',
           'Used GAN-based data augmentation to generate synthetic labeled samples, improving model performance on low-data scenarios.',
@@ -51,21 +54,16 @@ export const cv: Group[] = [
   },
   {
     heading: 'Education',
-    stacked: true,
     entries: [
       {
-        when: 'Oct 2023 – July 2025',
+        when: '2023 – 2025',
         title: 'Master’s, Health Data Science (EIT Label)',
         subtitle: 'Universitat Rovira i Virgili · Remote',
-        detail:
-          'Relevant coursework: Machine Learning, NLP, Text Mining, Medical Imaging, Electronic Health Records.',
       },
       {
-        when: 'Sept 2019 – July 2022',
+        when: '2019 – 2022',
         title: 'Bachelor’s, Bioinformatics',
         subtitle: 'Universitat Pompeu Fabra · Barcelona',
-        detail:
-          'Relevant coursework: Statistics, Software Engineering, Molecular Biology, Genetics, Biophysics, Omics.',
       },
     ],
   },
@@ -84,6 +82,7 @@ export const cv: Group[] = [
   },
   {
     heading: 'Skills',
+    wide: true,
     entries: [
       { when: 'Programming', title: 'Python (NumPy, pandas, matplotlib), SQL, R, bash' },
       { when: 'ML & Deep Learning', title: 'PyTorch, scikit-learn, Hugging Face, Optuna' },

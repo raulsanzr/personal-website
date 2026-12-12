@@ -19,7 +19,7 @@ npm run build    # static output in dist/
 | Projects                      | `src/data/work.ts`         |
 | CV entries                    | `src/data/cv.ts`           |
 | Colors, fonts, spacing        | `src/styles/global.css`    |
-| Your domain (for RSS)         | `astro.config.mjs`         |
+| Your domain                   | `astro.config.mjs`         |
 
 Add a post by creating a new `.md` file in `src/content/posts/` with `title`, `description` and `date` in the frontmatter. Add `draft: true` to hide it.
 

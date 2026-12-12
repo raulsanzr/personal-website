@@ -13,7 +13,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: '
     <div class="row">
       <div class="when">{fmt(p.data.date)}</div>
       <div>
-        <h3><a href={`/writing/${p.id}/`}>{p.data.title}</a></h3>
+        <h3><a href={`/posts/${p.id}/`}>{p.data.title}</a></h3>
         <p>{p.data.description}</p>
       </div>
     </div>

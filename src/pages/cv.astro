@@ -18,18 +18,25 @@ import { site } from '../config';
       {group.entries?.map((e) => {
         const hasBody = Boolean(e.subtitle || e.detail || e.bullets?.length);
         return (
-          <div class={group.stacked ? 'row row--stacked' : 'row'}>
+          <div class={group.stacked ? 'row row--stacked' : group.wide ? 'row row--wide' : 'row'}>
             <div class="when">{e.when}</div>
             <div>
               {hasBody ? <h3>{e.title}</h3> : <p style="margin:0">{e.title}</p>}
               {e.subtitle && <p class="subtitle">{e.subtitle}</p>}
               {e.detail && <p>{e.detail}</p>}
               {e.bullets && e.bullets.length > 0 && (
-                <ul class="cv-list">
-                  {e.bullets.map((b) => (
-                    <li>{b}</li>
-                  ))}
-                </ul>
+                <details class="cv-details">
+                  <summary class="cv-toggle" aria-label="Toggle details">
+                    <svg viewBox="0 0 12 12" width="16" height="16" aria-hidden="true">
+                      <path d="M2.5 4.25 6 7.75 9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </summary>
+                  <ul class="cv-list">
+                    {e.bullets.map((b) => (
+                      <li>{b}</li>
+                    ))}
+                  </ul>
+                </details>
               )}
             </div>
           </div>
