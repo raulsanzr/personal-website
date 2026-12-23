@@ -12,8 +12,9 @@ const pageTitle = title ? `${title} – ${site.name}` : site.name;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const nav = [
-  { label: 'Posts', href: '/', active: path === '/' || path.startsWith('/posts') },
+  { label: 'About', href: '/', active: path === '/' },
   { label: 'CV', href: '/cv', active: path === '/cv' },
+  { label: 'Posts', href: '/posts', active: path.startsWith('/posts') },
 ];
 ---
 
@@ -34,13 +35,7 @@ const nav = [
   <body>
     <div class="wrap">
       <header>
-        <h1><a href="/">{site.name}</a></h1>
-        <p>{site.intro}</p>
-        {site.links.length > 0 && (
-          <div class="links">
-            {site.links.map((l) => <a href={l.href}>{l.label}</a>)}
-          </div>
-        )}
+        <a class="site-title" href="/">{site.name}</a>
       </header>
 
       <nav aria-label="Sections">

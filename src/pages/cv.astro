@@ -5,7 +5,7 @@ import { site } from '../config';
 ---
 
 <Base title="CV" description="Experience, education, certifications and skills.">
-  {cv.map((group) => (
+  {cv.map((group, gi) => (
     <>
       <h2 class="group">{group.heading}</h2>
       {group.badges && group.badges.length > 0 && (
@@ -15,24 +15,41 @@ import { site } from '../config';
           ))}
         </div>
       )}
-      {group.entries?.map((e) => {
-        const hasBody = Boolean(e.subtitle || e.detail || e.bullets?.length);
+      {group.entries?.map((e, ei) => {
+        const hasBullets = Boolean(e.bullets?.length);
+        const hasBody = Boolean(e.subtitle || e.detail || hasBullets);
+        const detailsId = `cv-details-${gi}-${ei}`;
         return (
           <div class={group.stacked ? 'row row--stacked' : group.wide ? 'row row--wide' : 'row'}>
             <div class="when">{e.when}</div>
             <div>
-              {hasBody ? <h3>{e.title}</h3> : <p style="margin:0">{e.title}</p>}
+              {hasBullets ? (
+                <h3>
+                  <button
+                    type="button"
+                    class="cv-title-toggle"
+                    aria-expanded="false"
+                    aria-controls={detailsId}
+                  >
+                    {e.title}
+                  </button>
+                </h3>
+              ) : hasBody ? (
+                <h3>{e.title}</h3>
+              ) : (
+                <p style="margin:0">{e.title}</p>
+              )}
               {e.subtitle && <p class="subtitle">{e.subtitle}</p>}
               {e.detail && <p>{e.detail}</p>}
-              {e.bullets && e.bullets.length > 0 && (
-                <details class="cv-details">
+              {hasBullets && (
+                <details id={detailsId} class="cv-details">
                   <summary class="cv-toggle" aria-label="Toggle details">
                     <svg viewBox="0 0 12 12" width="16" height="16" aria-hidden="true">
                       <path d="M2.5 4.25 6 7.75 9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                   </summary>
                   <ul class="cv-list">
-                    {e.bullets.map((b) => (
+                    {e.bullets!.map((b) => (
                       <li>{b}</li>
                     ))}
                   </ul>
@@ -46,3 +63,19 @@ import { site } from '../config';
   ))}
   {site.cvPdf && <p style="margin-top:1.5rem;font-family:var(--sans);font-size:.95rem"><a href={site.cvPdf}>Download CV as PDF</a></p>}
 </Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.cv-title-toggle').forEach((btn) => {
+    const id = btn.getAttribute('aria-controls');
+    const details = id ? document.getElementById(id) : null;
+    if (!(details instanceof HTMLDetailsElement)) return;
+
+    btn.setAttribute('aria-expanded', String(details.open));
+    btn.addEventListener('click', () => {
+      details.open = !details.open;
+    });
+    details.addEventListener('toggle', () => {
+      btn.setAttribute('aria-expanded', String(details.open));
+    });
+  });
+</script>

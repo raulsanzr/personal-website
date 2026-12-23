@@ -7,6 +7,14 @@ const posts = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
+    tags: z
+      .union([z.array(z.string()), z.string()])
+      .optional()
+      .transform((val) => {
+        if (!val) return [];
+        const list = Array.isArray(val) ? val : val.split(/[\s,]+/);
+        return list.map((t) => t.replace(/^#/, '').trim()).filter(Boolean);
+      }),
     draft: z.boolean().default(false),
   }),
 });

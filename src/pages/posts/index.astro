@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const posts = (await getCollection('posts', (p) => !p.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title="Posts" description="Writing on machine learning, AI, and software.">
+  {posts.map((p) => (
+    <div class="row">
+      <div class="when">{fmt(p.data.date)}</div>
+      <div>
+        <h3><a href={`/posts/${p.id}/`}>{p.data.title}</a></h3>
+        <p>{p.data.description}</p>
+        {p.data.tags.length > 0 && (
+          <ul class="tags" aria-label="Tags">
+            {p.data.tags.map((t) => <li>#{t}</li>)}
+          </ul>
+        )}
+      </div>
+    </div>
+  ))}
+</Base>

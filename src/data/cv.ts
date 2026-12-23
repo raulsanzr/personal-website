@@ -26,7 +26,7 @@ export const cv: Group[] = [
       {
         when: '2026 – now',
         title: 'AI Engineer at Accenture',
-        detail: 'Implemented AI solutions for major clients in the banking sector.',
+        detail: 'Implemented GenAI solutions for major clients in the banking sector.',
         bullets: [
           'Built an agentic RAG chatbot (LangGraph, AWS Bedrock) integrated with the client’s APIs, resolving customer queries. Shipped the solution to production with CI/CD, Docker and monitoring (LangFuse).',
           'Designed and deployed an AI-powered procurement system for a major international bank, cross-referencing >30,000 supplier contracts and invoices to identify over $620M in savings opportunities.',
@@ -57,7 +57,7 @@ export const cv: Group[] = [
     entries: [
       {
         when: '2023 – 2025',
-        title: 'Master’s, Health Data Science (EIT Label)',
+        title: 'Master’s, Health Data Science',
         subtitle: 'Universitat Rovira i Virgili · Remote',
       },
       {

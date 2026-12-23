@@ -1,21 +1,255 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { about, timeline } from '../data/about';
 
-const posts = (await getCollection('posts', (p) => !p.data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
-const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const aboutParagraphs = about
+  .split(/\n\s*\n/)
+  .map((p) => p.trim())
+  .filter(Boolean);
 ---
 
 <Base>
-  {posts.map((p) => (
-    <div class="row">
-      <div class="when">{fmt(p.data.date)}</div>
-      <div>
-        <h3><a href={`/posts/${p.id}/`}>{p.data.title}</a></h3>
-        <p>{p.data.description}</p>
+  <section class="about-intro" aria-label="About">
+    {aboutParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+  </section>
+
+  <section class="timeline-section" aria-labelledby="timeline-heading">
+    <div class="timeline-header">
+      <h2 id="timeline-heading" class="group">Timeline</h2>
+      <div class="timeline-controls" aria-label="Timeline navigation">
+        <span class="timeline-counter" aria-live="polite">1 / {timeline.length}</span>
+        <button
+          type="button"
+          class="timeline-btn"
+          data-dir="prev"
+          aria-label="Previous chapter"
+          disabled
+        >
+          <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
+            <path d="M2.5 7.75 6 4.25 9.5 7.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="timeline-btn"
+          data-dir="next"
+          aria-label="Next chapter"
+        >
+          <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
+            <path d="M2.5 4.25 6 7.75 9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
       </div>
     </div>
-  ))}
+
+    <div class="timeline-viewport" tabindex="0" role="region" aria-label="Scrollable timeline">
+      <ol class="timeline-list">
+        {timeline.map((chapter, i) => (
+          <li
+            class="timeline-item"
+            data-index={i}
+            data-active={i === 0 ? 'true' : 'false'}
+            aria-current={i === 0 ? 'step' : undefined}
+          >
+            <div class="timeline-content">
+              <div class="timeline-when">{chapter.when}</div>
+              <h3>{chapter.title}</h3>
+              <p>{chapter.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <p class="timeline-cta">
+      If you want to do what I have exactly done in my work, you can visit <a href="/cv">my CV</a>.
+    </p>
+  </section>
 </Base>
+
+<script>
+  const viewport = document.querySelector<HTMLElement>('.timeline-viewport');
+  const list = document.querySelector<HTMLElement>('.timeline-list');
+  const items = Array.from(document.querySelectorAll<HTMLElement>('.timeline-item'));
+  const counter = document.querySelector<HTMLElement>('.timeline-counter');
+  const prevBtn = document.querySelector<HTMLButtonElement>('.timeline-btn[data-dir="prev"]');
+  const nextBtn = document.querySelector<HTMLButtonElement>('.timeline-btn[data-dir="next"]');
+
+  if (viewport && list && items.length > 0) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let activeIndex = 0;
+    let rafId = 0;
+    let programmatic = false;
+    let programmaticTimer: number | undefined;
+
+    const getItemCenter = (el: HTMLElement) => el.offsetTop + el.offsetHeight / 2;
+
+    const getMaxScroll = () => Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+
+    const getTargetScrollTop = (index: number) => {
+      const clamped = Math.max(0, Math.min(items.length - 1, index));
+      const maxScroll = getMaxScroll();
+      if (clamped === 0) return 0;
+      if (clamped === items.length - 1) return maxScroll;
+      const item = items[clamped];
+      return Math.max(0, Math.min(maxScroll, getItemCenter(item) - viewport.clientHeight / 2));
+    };
+
+    const getFocusLineY = (scrollTop: number) => {
+      const vh = viewport.clientHeight;
+      const midY = vh / 2;
+      if (items.length < 2) return midY;
+
+      const maxScroll = getMaxScroll();
+      const firstCenter = getItemCenter(items[0]);
+      const lastCenterInView = getItemCenter(items[items.length - 1]) - maxScroll;
+      const secondTarget = getTargetScrollTop(1);
+      const prevLastTarget = getTargetScrollTop(items.length - 2);
+
+      if (scrollTop < secondTarget && secondTarget > 0) {
+        const t = scrollTop / secondTarget;
+        return firstCenter + (midY - firstCenter) * t;
+      }
+      if (scrollTop > prevLastTarget && maxScroll > prevLastTarget) {
+        const t = (scrollTop - prevLastTarget) / (maxScroll - prevLastTarget);
+        return midY + (lastCenterInView - midY) * t;
+      }
+      return midY;
+    };
+
+    const updateUI = (index: number) => {
+      activeIndex = index;
+      items.forEach((el, i) => {
+        const isActive = i === index;
+        el.dataset.active = String(isActive);
+        if (isActive) {
+          el.setAttribute('aria-current', 'step');
+        } else {
+          el.removeAttribute('aria-current');
+        }
+      });
+      if (counter) counter.textContent = `${index + 1} / ${items.length}`;
+      if (prevBtn) prevBtn.disabled = index === 0;
+      if (nextBtn) nextBtn.disabled = index === items.length - 1;
+    };
+
+    const updateFocus = () => {
+      rafId = 0;
+      const scrollTop = viewport.scrollTop;
+      const maxScroll = getMaxScroll();
+      const focusPoint = scrollTop + getFocusLineY(scrollTop);
+
+      const topMask = Math.max(0, Math.min(1, 1 - (scrollTop - 8) / 48));
+      const bottomMask = maxScroll > 0
+        ? Math.max(0, Math.min(1, 1 - (maxScroll - scrollTop - 8) / 48))
+        : 1;
+      viewport.style.setProperty('--mask-top', topMask.toFixed(3));
+      viewport.style.setProperty('--mask-bottom', bottomMask.toFixed(3));
+
+      let closestIdx = 0;
+      let closestDist = Infinity;
+
+      items.forEach((el, i) => {
+        const elCenter = getItemCenter(el);
+        const dist = Math.abs(elCenter - focusPoint);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIdx = i;
+        }
+        const neighbor = items[i + 1] ?? items[i - 1];
+        const span = Math.max(120, neighbor ? Math.abs(getItemCenter(neighbor) - elCenter) : 160);
+        const norm = Math.min(1.4, dist / span);
+        const focus = Math.max(0, 1 - norm);
+        el.style.setProperty('--focus', focus.toFixed(3));
+      });
+
+      if (!programmatic && closestIdx !== activeIndex) {
+        updateUI(closestIdx);
+      }
+    };
+
+    const scheduleFocusUpdate = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateFocus);
+    };
+
+    const scrollToChapter = (index: number) => {
+      const targetIdx = Math.max(0, Math.min(items.length - 1, index));
+      programmatic = true;
+      window.clearTimeout(programmaticTimer);
+      updateUI(targetIdx);
+      viewport.scrollTo({
+        top: getTargetScrollTop(targetIdx),
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+      });
+      programmaticTimer = window.setTimeout(() => {
+        programmatic = false;
+        updateFocus();
+      }, reducedMotion.matches ? 20 : 480);
+    };
+
+    viewport.classList.add('is-enhanced');
+    viewport.scrollTop = 0;
+    updateUI(0);
+    updateFocus();
+
+    const cancelProgrammatic = () => {
+      programmatic = false;
+      window.clearTimeout(programmaticTimer);
+    };
+
+    viewport.addEventListener('scroll', scheduleFocusUpdate, { passive: true });
+    viewport.addEventListener('wheel', cancelProgrammatic, { passive: true });
+    viewport.addEventListener('touchstart', cancelProgrammatic, { passive: true });
+    viewport.addEventListener('scrollend', () => {
+      cancelProgrammatic();
+      updateFocus();
+    });
+
+    items.forEach((el, i) => {
+      el.addEventListener('click', () => {
+        if (i !== activeIndex) scrollToChapter(i);
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => scrollToChapter(activeIndex - 1));
+    nextBtn?.addEventListener('click', () => scrollToChapter(activeIndex + 1));
+
+    viewport.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'j') {
+        if (activeIndex < items.length - 1) {
+          e.preventDefault();
+          scrollToChapter(activeIndex + 1);
+        }
+      } else if (e.key === 'ArrowUp' || e.key === 'k') {
+        if (activeIndex > 0) {
+          e.preventDefault();
+          scrollToChapter(activeIndex - 1);
+        }
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        scrollToChapter(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        scrollToChapter(items.length - 1);
+      }
+    });
+
+    if ('ResizeObserver' in window) {
+      let lastWidth = viewport.clientWidth;
+      const ro = new ResizeObserver(() => {
+        const nextWidth = viewport.clientWidth;
+        if (nextWidth !== lastWidth) {
+          viewport.scrollTop = getTargetScrollTop(activeIndex);
+          lastWidth = nextWidth;
+        }
+        updateFocus();
+      });
+      ro.observe(viewport);
+    }
+
+    document.fonts?.ready.then(() => {
+      viewport.scrollTop = getTargetScrollTop(activeIndex);
+      updateFocus();
+    });
+  }
+</script>
