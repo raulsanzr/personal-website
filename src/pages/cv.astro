@@ -42,18 +42,26 @@ import { site } from '../config';
               {e.subtitle && <p class="subtitle">{e.subtitle}</p>}
               {e.detail && <p>{e.detail}</p>}
               {hasBullets && (
-                <details id={detailsId} class="cv-details">
-                  <summary class="cv-toggle" aria-label="Toggle details">
-                    <svg viewBox="0 0 12 12" width="16" height="16" aria-hidden="true">
+                <div class="cv-expandable" data-expanded="false">
+                  <div id={detailsId} class="cv-preview">
+                    <ul class="cv-list">
+                      {e.bullets!.map((b) => (
+                        <li>{b}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <button
+                    type="button"
+                    class="cv-toggle"
+                    aria-expanded="false"
+                    aria-controls={detailsId}
+                    aria-label="Show more details"
+                  >
+                    <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
                       <path d="M2.5 4.25 6 7.75 9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
-                  </summary>
-                  <ul class="cv-list">
-                    {e.bullets!.map((b) => (
-                      <li>{b}</li>
-                    ))}
-                  </ul>
-                </details>
+                  </button>
+                </div>
               )}
             </div>
           </div>
@@ -65,17 +73,29 @@ import { site } from '../config';
 </Base>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>('.cv-title-toggle').forEach((btn) => {
-    const id = btn.getAttribute('aria-controls');
-    const details = id ? document.getElementById(id) : null;
-    if (!(details instanceof HTMLDetailsElement)) return;
+  document.querySelectorAll<HTMLButtonElement>('.cv-toggle').forEach((toggleBtn) => {
+    const id = toggleBtn.getAttribute('aria-controls');
+    const preview = id ? document.getElementById(id) : null;
+    const container = toggleBtn.closest<HTMLElement>('.cv-expandable');
+    if (!preview || !container) return;
 
-    btn.setAttribute('aria-expanded', String(details.open));
-    btn.addEventListener('click', () => {
-      details.open = !details.open;
-    });
-    details.addEventListener('toggle', () => {
-      btn.setAttribute('aria-expanded', String(details.open));
+    const titleBtn = document.querySelector<HTMLButtonElement>(
+      `.cv-title-toggle[aria-controls="${id}"]`,
+    );
+
+    const setExpanded = (expanded: boolean) => {
+      container.dataset.expanded = String(expanded);
+      toggleBtn.setAttribute('aria-expanded', String(expanded));
+      toggleBtn.setAttribute('aria-label', expanded ? 'Show less details' : 'Show more details');
+      titleBtn?.setAttribute('aria-expanded', String(expanded));
+    };
+
+    const toggle = () => setExpanded(container.dataset.expanded !== 'true');
+
+    toggleBtn.addEventListener('click', toggle);
+    titleBtn?.addEventListener('click', toggle);
+    preview.addEventListener('click', () => {
+      if (container.dataset.expanded === 'false') setExpanded(true);
     });
   });
 </script>
